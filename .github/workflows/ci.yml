@@ -1,0 +1,47 @@
+name: libvitahevc CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libavcodec-dev libavutil-dev libswscale-dev pkg-config cmake
+      - run: python3 tools/generate-hevc-test.py build/fixtures
+      - run: cmake -S . -B build/host -DVITAHEVC_TESTS=ON -DFIXTURE_ROOT="$PWD/build/fixtures" -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build/host --parallel 2
+      - run: ctest --test-dir build/host --output-on-failure
+  vita:
+    runs-on: ubuntu-latest
+    container: vitasdk/vitasdk:latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test -f "$VITASDK/arm-vita-eabi/include/SDL2/SDL.h" || vdpm install sdl2
+          sh tools/build-vita-hevc.sh "$PWD/build/ffmpeg"
+      - run: |
+          cmake -S . -B build/vita -DCMAKE_TOOLCHAIN_FILE="$VITASDK/share/vita.toolchain.cmake" -DFFMPEG_ROOT="$PWD/build/ffmpeg" -DVITAHEVC_GXM=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/vita --parallel 2
+          cmake --install build/vita --prefix "$PWD/dist"
+          mkdir -p dist/dependencies dist/source
+          cp build/ffmpeg/lib/libavcodec.a build/ffmpeg/lib/libavutil.a build/ffmpeg/lib/libswscale.a dist/dependencies/
+          cp -r build/ffmpeg/include dist/dependencies/
+          git -C build/ffmpeg/ffmpeg-source diff > dist/source/ffmpeg-vita.patch
+          git -C build/ffmpeg/ffmpeg-source archive --format=tar.gz --prefix=ffmpeg/ HEAD > dist/source/ffmpeg-source.tar.gz
+          cp build/ffmpeg/ffmpeg-source/COPYING.LGPLv2.1 build/ffmpeg/ffmpeg-source/COPYING.LGPLv3 dist/source/
+          git archive --format=tar.gz --prefix=libvitahevc/ HEAD > dist/source/libvitahevc-source.tar.gz
+          cp LICENSE README.md dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libvitahevc-vita-experimental
+          path: dist/
+          if-no-files-found: error
