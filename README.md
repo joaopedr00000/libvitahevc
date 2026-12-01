@@ -1,5 +1,3 @@
 # libvitahevc
 
-Experimental HEVC/H.265 software decoding library for PlayStation Vita, extracted from VitaPlus.
-
-Work in progress; no validated release yet.
+Experimental HEVC/H.265 software decoder for PlayStation Vita, extracted from VitaPlus. Development snapshot, not a validated release.
