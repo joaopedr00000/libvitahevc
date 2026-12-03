@@ -14,3 +14,7 @@ cmake --build build/lab61
 Requires VitaSDK, SDL2 and the SDK debug screen sample. The imported lab has a separate title ID VHEVC0001, but still writes original VitaPlus lab journal/log paths; back up existing files before running it. Lab CPU3 experiments require a compatible external environment; the library does not change system affinity or patch the kernel.
 
 Next validation: reproduce paced 540p60 using the library itself; compare frame/slice threading, verify checksums, test repeated open/close, latency distributions and stability on real hardware. Do not infer sustained 60 fps streaming or 720p60 support from unpaced benchmarks.
+
+## December 2, 2026 update
+
+See [720p60 research](720P60.md) for audited Ultimate Lab 7 results. The 720p target is now reached to rounding precision in one short unpaced case, not sustained real-time streaming. The Focus Lab 7.1 is imported for follow-up measurements.

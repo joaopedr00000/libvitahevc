@@ -2,16 +2,16 @@
 
 Experimental HEVC/H.265 software decoding for PlayStation Vita, extracted from [VitaPlus](https://github.com/joaopedr00000/plus-vita). A small C static library wrapping FFmpeg's HEVC decoder, not a new codec or a hardware HEVC decoder.
 
-**Status: experimental 0.1.0 development snapshot.** No hardware validation of this standalone extraction yet.
+**Status: experimental 0.2.0 development snapshot.** No hardware validation of this standalone extraction yet.
 
 ## Features
 
 - Annex B access units; bounded VPS/SPS/PPS and IDR validation.
 - 8-bit planar YUV420 output (borrowed frame planes), optional RGBA conversion.
-- Frame or slice threading, 1–3 decoder threads in the extracted production API.
+- Frame or slice threading, 1–3 threads by default; opt-in four-frame-thread API.
 - Vita ARMv7 Cortex-A9/NEON FFmpeg build with larger worker stacks.
-- Optional SDL2/GXM YUV presentation with two textures.
-- Original Lab 6.1 benchmark sources, including experimental CPU3 affinity and latency instrumentation, kept separate from the production API.
+- Optional SDL2/GXM YUV presentation with two textures by default, optional three textures and no-clear full-screen mode.
+- Original Lab 6.1 and 7.1 benchmark sources, including experimental CPU3 affinity and latency instrumentation, kept separate from the production API.
 
 ## Build on VitaSDK
 
@@ -39,9 +39,15 @@ cmake --build build/host
 ctest --test-dir build/host --output-on-failure
 ```
 
+## 720p60 experimental profile
+
+The VitaPlus Ultimate Lab 7 reached **59.987 FPS** at 1280×720, nominal 2 Mbps, 240/240 decoded and submitted to SDL presentation, in an unpaced short run. A paced, checksum-enabled reference reached **59.079 FPS**. These are software HEVC decode/presentation benchmarks, not measured physical scanout, long-session stability or live streaming. See [720p60 research](docs/720P60.md) for exact conditions.
+
+The new API exposes `pv_hevc_open_frame4(1280,720)` and `pv_hevc_gxm_open_ex(2,true)`. The four-thread call does not unlock CPU3 or pin workers: the host is responsible for verified affinity and clock configuration. Default behavior is unchanged.
+
 ## Research
 
-See [provenance](docs/PROVENANCE.md), [benchmark notes](docs/BENCHMARKS.md) and [Lab 6.1](laboratory/hevc61/README.md). The lab is a separate harness using FFmpeg directly, not yet a benchmark of the extracted library. CPU3 access requires an externally configured environment; no kernel modifications are shipped.
+See [provenance](docs/PROVENANCE.md), [benchmark notes](docs/BENCHMARKS.md) [Lab 6.1](laboratory/hevc61/README.md) and [720p60 Focus Lab](laboratory/hevc-720p60-focus/README.md). The lab is a separate harness using FFmpeg directly, not yet a benchmark of the extracted library. CPU3 access requires an externally configured environment; no kernel modifications are shipped.
 
 ## License
 

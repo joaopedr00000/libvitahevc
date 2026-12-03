@@ -3,6 +3,9 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: libvitahevc-ci-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -17,6 +20,11 @@ jobs:
       - run: cmake -S . -B build/host -DVITAHEVC_TESTS=ON -DFIXTURE_ROOT="$PWD/build/fixtures" -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build/host --parallel 2
       - run: ctest --test-dir build/host --output-on-failure
+      - run: |
+          cc -std=c11 -Wall -Wextra laboratory/hevc-720p60-focus/test_matrix.c -o /tmp/test-matrix
+          /tmp/test-matrix
+          cc -std=c11 -Wall -Wextra laboratory/hevc-720p60-focus/test_journal.c -o /tmp/test-journal
+          /tmp/test-journal /tmp/focus-test.state
   vita:
     runs-on: ubuntu-latest
     container: vitasdk/vitasdk:latest

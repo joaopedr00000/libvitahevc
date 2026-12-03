@@ -11,3 +11,9 @@ At end of stream call pv_hevc_drain_picture repeatedly until produced=false; fra
 Optional hevc_gxm.h provides a dedicated SDL window/renderer owning display state. Present on the owning UI thread, close before returning to another renderer. It polls SDL events and is not intended for apps already managing the same display. It uploads YUV planes (not zero-copy). Keep the decoder independent and use your own rendering backend if needed.
 
 No API guarantee yet for arbitrary HEVC profiles, HDR, Main10, B-frame streams, CRA recovery, resolution changes beyond configured maximum, network transport, audio sync, or frame pacing.
+
+## Experimental 0.2 API
+
+`pv_hevc_open_frame4(width,height)` requests four frame-decoding workers. It does not change CPU affinity, clocks or kernel settings. The application must explicitly configure and verify all-core access if available. The default open functions retain their original limits. Frame threading increases startup latency and reference memory; drain repeatedly until no output, not a fixed count.
+
+`pv_hevc_gxm_open_ex(textures,no_clear)` accepts two or three textures; `no_clear=true` skips clearing before a full-screen opaque copy. Do not use that mode for partial viewports, blending or overlays needing a cleared background. No VSync or physical scanout guarantee. The default renderer is still two textures with clear enabled. No forced clock changes.
