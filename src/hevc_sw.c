@@ -27,7 +27,7 @@ static enum AVPixelFormat select_format(AVCodecContext *ctx,const enum AVPixelFo
     return AV_PIX_FMT_NONE;
 }
 static PvHevcSw *open_mode(unsigned w,unsigned h,unsigned threads,bool frame){
-    if(!w||!h||w>1280||h>720||threads<1||threads>3)return NULL;
+    if(!w||!h||w>1280||h>720||threads<1||threads>(frame?4u:3u))return NULL;
     const AVCodec *codec=avcodec_find_decoder(AV_CODEC_ID_HEVC);
     if(!codec)return NULL;
     PvHevcSw *s=calloc(1,sizeof(*s));if(!s)return NULL;
@@ -46,7 +46,8 @@ static PvHevcSw *open_mode(unsigned w,unsigned h,unsigned threads,bool frame){
 fail:pv_hevc_close(s);return NULL;
 }
 PvHevcSw *pv_hevc_open(unsigned w,unsigned h,unsigned threads){return open_mode(w,h,threads,false);}
-PvHevcSw *pv_hevc_open_frame(unsigned w,unsigned h,unsigned threads){return open_mode(w,h,threads,true);}
+PvHevcSw *pv_hevc_open_frame(unsigned w,unsigned h,unsigned threads){return threads<=3?open_mode(w,h,threads,true):NULL;}
+PvHevcSw *pv_hevc_open_frame4(unsigned w,unsigned h){return open_mode(w,h,4,true);}
 static int receive_picture(PvHevcSw *s,PvHevcPicture *p,bool *produced){
     av_frame_unref(s->frame);
     int rc=avcodec_receive_frame(s->ctx,s->frame);
